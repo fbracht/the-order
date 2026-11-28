@@ -2,7 +2,7 @@
 
 **The Order** ranks any list by asking you to pick between two items at a time. You never have to hold the whole list in your head: answer "this or that" until the app has enough to put everything in order.
 
-Live at **https://fbracht.github.io/The-Order/**
+Live at **https://fbracht.github.io/the-order/**
 
 It runs entirely in the browser. There is no server, no account, and nothing you enter leaves your device.
 
@@ -22,7 +22,7 @@ It runs entirely in the browser. There is no server, no account, and nothing you
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000/The-Order/
+npm run dev      # http://localhost:3000/the-order/
 npm test         # unit tests
 npm run build    # production build in dist/
 npm run deploy   # test, build and publish dist/ to GitHub Pages
