@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Item } from '../types';
 import { getRankingState, checkpointsFor } from '../utils/rankingEngine';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SquircleContainer, SHADOW_FILTER } from '../components/SquircleContainer';
+import { squircleClip } from '../utils/squircle';
 
 // --- Visual Components for Hints ---
 
@@ -216,7 +218,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
   // Images stay clear of the logo: in portrait they are capped to the space
   // under it, in landscape to the half-width panel.
   const imageClass =
-    'max-h-[calc(50dvh-13rem)] max-w-[80vw] landscape:max-h-[min(60dvh,calc(100dvh-14rem))] landscape:max-w-[40vw] rounded-2xl object-contain';
+    'max-h-[calc(50dvh-13rem)] max-w-[80vw] landscape:max-h-[min(60dvh,calc(100dvh-14rem))] landscape:max-w-[40vw] object-contain';
 
   return (
     // Layout switches from flex-col (vertical) to flex-row (horizontal) based on orientation (landscape)
@@ -266,7 +268,10 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             >
               {currentPair.left.imageUrl ? (
                 <span className="flex flex-col items-center">
-                  <img src={currentPair.left.imageUrl} alt="" className={`${imageClass} shadow-high`} />
+                  {/* The shadow sits on a wrapper, as clipping the image would cut it off */}
+                  <span className="block" style={{ filter: SHADOW_FILTER.high }}>
+                    <img ref={squircleClip(16)} src={currentPair.left.imageUrl} alt="" className={imageClass} />
+                  </span>
                   <span className="mt-4 block text-xl md:text-3xl font-bold tracking-tight break-words">{currentPair.left.label}</span>
                 </span>
               ) : (
@@ -291,21 +296,25 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             onClick={handleUndo}
             aria-label="Undo last choice"
             title="Undo last choice (Z)"
-            className="fixed top-6 left-4 z-40 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="group/undo fixed top-6 left-4 z-40 w-11 h-11 rounded-2xl text-white outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 14L4 9l5-5" />
-              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
-            </svg>
+            <SquircleContainer className="h-full w-full" bgClassName="text-white/15 group-hover/undo:text-white/25" cornerRadius={22}>
+              <span className="flex h-full w-full items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 14L4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+              </span>
+            </SquircleContainer>
           </motion.button>
         )}
       </AnimatePresence>
 
       {/* VS badge */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none flex items-center justify-center">
-        <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-full flex items-center justify-center shadow-high border-4 border-gray-100">
-          <span className="text-xl md:text-2xl font-extrabold text-black">VS</span>
-        </div>
+        <SquircleContainer className="w-16 h-16 md:w-20 md:h-20" bgClassName="text-white" cornerRadius={40} shadow="high" strokeWidth={4} strokeClassName="stroke-gray-100">
+          <span className="flex h-full w-full items-center justify-center text-xl md:text-2xl font-extrabold text-black">VS</span>
+        </SquircleContainer>
       </div>
 
       {/* Progress Indicator - Minimal bottom bar */}
@@ -358,7 +367,10 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             >
               {currentPair.right.imageUrl ? (
                 <span className="flex flex-col items-center">
-                  <img src={currentPair.right.imageUrl} alt="" className={`${imageClass} shadow-high`} />
+                  {/* The shadow sits on a wrapper, as clipping the image would cut it off */}
+                  <span className="block" style={{ filter: SHADOW_FILTER.high }}>
+                    <img ref={squircleClip(16)} src={currentPair.right.imageUrl} alt="" className={imageClass} />
+                  </span>
                   <span className="mt-4 block text-xl md:text-3xl font-bold tracking-tight break-words">{currentPair.right.label}</span>
                 </span>
               ) : (
@@ -382,28 +394,38 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="bg-black/90 backdrop-blur-md shadow-mid rounded-full pl-6 pr-2 py-2 pointer-events-auto max-w-lg border border-white/10 flex items-center gap-3"
+              className="pointer-events-auto max-w-lg"
             >
+              <SquircleContainer bgClassName="text-black/90" cornerRadius={28} shadow="mid" strokeWidth={1} strokeClassName="stroke-white/10">
+              <div className="flex items-center gap-3 pl-6 pr-2 py-2">
               <span className="text-sm font-bold text-white leading-snug">
                 Your Top {activeOffer.size} is settled.
               </span>
               <button
                 type="button"
                 onClick={handleStop}
-                className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black hover:bg-gray-200 transition-colors"
+                className="group/stop text-sm font-extrabold text-black"
               >
-                Stop here
+                <SquircleContainer bgClassName="text-white group-hover/stop:text-gray-200" cornerRadius={20}>
+                  <span className="block px-4 py-2">Stop here</span>
+                </SquircleContainer>
               </button>
               <button
                 type="button"
                 onClick={() => setOffer(null)}
                 aria-label="Dismiss"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                className="group/dismiss h-8 w-8 text-white/60 hover:text-white transition-colors"
               >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M1 1l10 10M11 1L1 11" />
-                </svg>
+                <SquircleContainer className="h-full w-full" bgClassName="text-transparent group-hover/dismiss:text-white/10" cornerRadius={16}>
+                  <span className="flex h-full w-full items-center justify-center">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M1 1l10 10M11 1L1 11" />
+                    </svg>
+                  </span>
+                </SquircleContainer>
               </button>
+              </div>
+              </SquircleContainer>
             </motion.div>
           ) : !isFinished && hintKey && hintContent ? (
             <motion.div
@@ -412,11 +434,13 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="bg-black/90 backdrop-blur-md shadow-mid rounded-full px-6 py-3 text-center pointer-events-auto max-w-lg border border-white/10"
+              className="pointer-events-auto max-w-lg"
             >
-              <div className="text-sm font-bold text-white leading-relaxed">
-                {hintContent}
-              </div>
+              <SquircleContainer bgClassName="text-black/90" cornerRadius={28} shadow="mid" strokeWidth={1} strokeClassName="stroke-white/10">
+                <div className="px-6 py-3 text-center text-sm font-bold text-white leading-relaxed">
+                  {hintContent}
+                </div>
+              </SquircleContainer>
             </motion.div>
           ) : null}
         </AnimatePresence>

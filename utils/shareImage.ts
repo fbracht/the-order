@@ -1,3 +1,4 @@
+import { traceSquircle } from './squircle';
 import { Item } from '../types';
 
 /**
@@ -32,9 +33,10 @@ const RANK_COLORS = ['#FACC15', '#D1D5DB', '#FB923C'];
 
 const font = (weight: number, size: number, family = SANS) => `${weight} ${size}px ${family}`;
 
+// The app's squircle corner, so the picture matches the screens
 function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  traceSquircle(ctx, x, y, w, h, r);
 }
 
 /** Breaks text into lines that fit maxWidth, cutting the last allowed line with an ellipsis. */

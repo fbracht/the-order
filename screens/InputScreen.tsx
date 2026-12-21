@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Button } from '../components/Button';
+import { SquircleContainer } from '../components/SquircleContainer';
+import { squircleClip } from '../utils/squircle';
 import { AnimatePresence, motion } from 'framer-motion';
 import { estimateTotalComparisons, estimateTopComparisons, checkpointsFor } from '../utils/rankingEngine';
 import { sanitizeString, MAX_ITEM_LENGTH, MAX_LIST_SIZE } from '../utils/security';
@@ -238,51 +240,66 @@ export const InputScreen: React.FC<InputScreenProps> = ({
           </p>
         </header>
 
-        <div className="flex-none mx-auto mb-3 inline-flex self-center rounded-full bg-surface p-1 shadow-low border border-line" role="tablist" aria-label="List type">
-          {(['TEXT', 'IMAGES'] as const).map((type) => (
-            <button
-              key={type}
-              type="button"
-              role="tab"
-              aria-selected={listType === type}
-              onClick={() => { setListType(type); setError(null); }}
-              className={`relative min-h-11 rounded-full px-6 text-sm font-extrabold uppercase tracking-wide transition-colors duration-300 ${listType === type ? 'text-on-ink' : 'text-muted hover:text-ink'}`}
-            >
-              {/* One shared pill that slides between the two tabs */}
-              {listType === type && (
-                <motion.span
-                  layoutId="list-type-pill"
-                  className="absolute inset-0 rounded-full bg-ink"
-                  transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                />
-              )}
-              <span className="relative">{type === 'TEXT' ? 'Text' : 'Images'}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* What to put in the box below; changes with the toggle above it */}
-        <p className="flex-none min-h-6 mb-3 text-center text-muted text-base font-medium leading-6">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={isSharedList && listType === 'TEXT' ? 'SHARED' : listType}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
-              className="inline-block"
-            >
-              {isSharedList && listType === 'TEXT'
-                ? (sharedWithRanking ? 'A friend ranked this list. Rank it to compare.' : 'Someone shared this list with you. Edit it, or begin.')
-                : listType === 'TEXT' ? 'Enter items, one per line.' : 'Add the images you want to rank.'}
-            </motion.span>
-          </AnimatePresence>
-        </p>
-
         {/* Input Container */}
         <div className="flex-1 w-full flex flex-col items-center mb-6 md:mb-0 md:max-h-96">
-          {/* Children are absolutely positioned so they fill this box at any height */}
-          <div className="w-full flex-1 min-h-44 relative group">
+          {/*
+            Tabs and helper line sit on the box's top edge. The tabs hang half
+            into the box through a negative bottom margin of half their height;
+            the helper's line is that same half height, so one line of it is
+            top-aligned with the tabs and rests on the box. Longer helper text
+            grows upward. On phones the helper takes its own line above.
+          */}
+          <div className="flex-none self-stretch relative z-10 flex flex-col-reverse gap-2 px-8 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            <SquircleContainer className="flex-none self-start sm:self-auto -mb-[26px]" bgClassName="text-surface" cornerRadius={24} shadow="mid">
+              <div className="flex p-1" role="tablist" aria-label="List type">
+                {(['TEXT', 'IMAGES'] as const).map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    role="tab"
+                    aria-selected={listType === type}
+                    onClick={() => { setListType(type); setError(null); }}
+                    className={`relative min-h-11 px-6 text-sm font-extrabold uppercase tracking-wide transition-colors duration-300 ${listType === type ? 'text-on-ink' : 'text-muted hover:text-ink'}`}
+                  >
+                    {/* One shared squircle that slides between the two tabs */}
+                    {listType === type && (
+                      <motion.span
+                        layoutId="list-type-pill"
+                        className="absolute inset-0"
+                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                      >
+                        <SquircleContainer className="h-full w-full" bgClassName="text-ink" cornerRadius={24}>{null}</SquircleContainer>
+                      </motion.span>
+                    )}
+                    <span className="relative">{type === 'TEXT' ? 'Text' : 'Images'}</span>
+                  </button>
+                ))}
+              </div>
+            </SquircleContainer>
+
+            {/* What to put in the box; changes with the tabs */}
+            <p className="self-end sm:self-auto min-h-[26px] text-right text-muted text-base font-medium leading-[26px]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={isSharedList && listType === 'TEXT' ? 'SHARED' : listType}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.12 }}
+                  className="inline-block"
+                >
+                  {isSharedList && listType === 'TEXT'
+                    ? (sharedWithRanking ? 'A friend ranked this list. Rank it to compare.' : 'Someone shared this list with you. Edit it, or begin.')
+                    : listType === 'TEXT' ? 'Enter items, one per line.' : 'Add the images you want to rank.'}
+                </motion.span>
+              </AnimatePresence>
+            </p>
+          </div>
+
+          {/* Children are absolutely positioned so they fill this box at any height.
+              isolate keeps their layers inside the box, under the tabs that hang into it. */}
+          <div className="w-full flex-1 min-h-44 relative isolate group">
+
             <AnimatePresence initial={false}>
             {listType === 'TEXT' ? (
               <motion.div
@@ -291,8 +308,16 @@ export const InputScreen: React.FC<InputScreenProps> = ({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={SWITCH}
-                className="absolute inset-0"
+                className="group/box absolute inset-0"
               >
+                <SquircleContainer
+                  className="h-full w-full"
+                  bgClassName="text-surface"
+                  cornerRadius={32}
+                  shadow="mid"
+                  strokeWidth={2}
+                  strokeClassName={hasLongLines || isTooLarge || hasDuplicates ? 'stroke-danger/40' : 'stroke-line group-focus-within/box:stroke-ink/20'}
+                >
                 <textarea
                   value={text}
                   onChange={(e) => {
@@ -303,18 +328,21 @@ export const InputScreen: React.FC<InputScreenProps> = ({
                   aria-label="Your list, one item per line"
                   aria-invalid={hasLongLines || isTooLarge || hasDuplicates}
                   placeholder={`Avocado\nBanana\nCoconut\n...`}
-                  className={`absolute inset-0 w-full h-full p-8 bg-surface rounded-[2rem] border-2 shadow-mid text-2xl font-bold text-ink placeholder:text-faint focus:ring-4 focus:ring-ink/5 focus:border-ink/20 focus:outline-none resize-none leading-relaxed transition-all ${hasLongLines || isTooLarge || hasDuplicates ? 'border-danger/40' : 'border-line'}`}
+                  className="absolute inset-0 w-full h-full px-8 pb-8 pt-12 bg-transparent text-2xl font-bold text-ink placeholder:text-faint focus:outline-none resize-none leading-relaxed"
                   spellCheck={false}
                 />
+                </SquircleContainer>
 
                 {showSurpriseButton && (
                   <button
                     type="button"
                     onClick={handleSurpriseMe}
-                    className={`absolute bottom-6 right-6 z-20 min-h-11 px-5 bg-ink text-on-ink hover:opacity-85 text-sm font-bold rounded-full transition-all shadow-mid transform active:scale-95 ${lineCount === 0 || isPreset ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
+                    className={`absolute bottom-6 right-6 z-20 hover:opacity-85 transition-all transform active:scale-95 ${lineCount === 0 || isPreset ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
                     title="Load a random list"
                   >
-                    Surprise Me
+                    <SquircleContainer bgClassName="text-ink" cornerRadius={24} shadow="mid">
+                      <span className="flex min-h-11 items-center px-5 text-sm font-bold text-on-ink">Surprise Me</span>
+                    </SquircleContainer>
                   </button>
                 )}
               </motion.div>
@@ -329,15 +357,27 @@ export const InputScreen: React.FC<InputScreenProps> = ({
                 onDragOver={(event) => event.preventDefault()}
                 onDragLeave={(event) => {
                   event.preventDefault();
-                  if (event.currentTarget === event.target) setIsDragging(false);
+                  // Moving between things inside the box is not leaving it
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false);
                 }}
                 onDrop={(event) => {
                   event.preventDefault();
                   setIsDragging(false);
                   addImages(event.dataTransfer.files);
                 }}
-                className={`absolute inset-0 overflow-y-auto rounded-[2rem] border-2 bg-surface p-5 shadow-mid transition-colors ${isDragging ? 'border-ink' : error ? 'border-danger/40' : 'border-dashed border-faint/60'}`}
+                className="absolute inset-0"
               >
+                <SquircleContainer
+                  className="h-full w-full"
+                  bgClassName="text-surface"
+                  cornerRadius={32}
+                  shadow="mid"
+                  strokeWidth={2}
+                  strokeClassName={isDragging ? 'stroke-ink' : error ? 'stroke-danger/40' : 'stroke-faint/60'}
+                  dashed={!isDragging && !error}
+                  clip
+                >
+                <div className="h-full overflow-y-auto px-5 pb-5 pt-10">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -353,8 +393,10 @@ export const InputScreen: React.FC<InputScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="h-full min-h-36 w-full rounded-2xl flex flex-col items-center justify-center text-center px-6 hover:bg-ink/5 transition-colors"
+                    className="group/pick h-full min-h-36 w-full"
                   >
+                    <SquircleContainer className="h-full w-full" bgClassName="text-transparent group-hover/pick:text-ink/5" cornerRadius={16}>
+                    <span className="h-full flex flex-col items-center justify-center text-center px-6">
                     <svg className="w-12 h-12 mb-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5V18a2 2 0 002 2h14a2 2 0 002-2v-1.5M16 8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
@@ -367,27 +409,33 @@ export const InputScreen: React.FC<InputScreenProps> = ({
                       <span className="pointer-coarse:hidden">or click to choose files</span>
                       <span className="hidden pointer-coarse:inline">Tap to choose from your photos or files</span>
                     </span>
+                    </span>
+                    </SquircleContainer>
                   </button>
                 ) : (
                   <div className="space-y-4">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full rounded-2xl border border-dashed border-faint py-4 text-sm font-extrabold uppercase tracking-wide text-muted hover:border-ink hover:text-ink transition-colors"
+                      className="group/add w-full text-sm font-extrabold uppercase tracking-wide text-muted hover:text-ink transition-colors"
                     >
-                      Add more images
+                      <SquircleContainer bgClassName="text-transparent" cornerRadius={16} strokeWidth={1} strokeClassName="stroke-faint group-hover/add:stroke-ink" dashed>
+                        <span className="block py-4">Add more images</span>
+                      </SquircleContainer>
                     </button>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                       {imageItems.map((item) => (
-                        <div key={item.id} className="group/image relative aspect-square overflow-hidden rounded-xl bg-chip">
+                        <div key={item.id} ref={squircleClip(12)} className="group/image relative aspect-square overflow-hidden bg-chip">
                           <img src={item.imageUrl} alt={item.label} className="h-full w-full object-cover" />
                           <button
                             type="button"
                             onClick={() => removeImage(item.id)}
-                            className="absolute right-1 top-1 h-9 w-9 rounded-full bg-black/75 text-white opacity-100 sm:opacity-0 sm:group-hover/image:opacity-100 transition-opacity"
+                            className="absolute right-1 top-1 h-9 w-9 opacity-100 sm:opacity-0 sm:group-hover/image:opacity-100 transition-opacity"
                             aria-label={`Remove ${item.label}`}
                           >
-                            ×
+                            <SquircleContainer className="h-full w-full" bgClassName="text-black/75" cornerRadius={18}>
+                              <span className="flex h-full w-full items-center justify-center text-white">×</span>
+                            </SquircleContainer>
                           </button>
                           <span className="absolute inset-x-0 bottom-0 truncate bg-black/65 px-2 py-1 text-xs font-bold text-white">{item.label}</span>
                         </div>
@@ -395,6 +443,8 @@ export const InputScreen: React.FC<InputScreenProps> = ({
                     </div>
                   </div>
                 )}
+                </div>
+                </SquircleContainer>
               </motion.div>
             )}
             </AnimatePresence>

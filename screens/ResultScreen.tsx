@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Item } from '../types';
 import { Button } from '../components/Button';
 import { SquircleContainer } from '../components/SquircleContainer';
+import { squircleClip } from '../utils/squircle';
 import { motion } from 'framer-motion';
 import { sanitizeString, MAX_TITLE_LENGTH } from '../utils/security';
 import { renderRankingImage, canvasToPng, imageFileName } from '../utils/shareImage';
@@ -258,10 +259,11 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.1, duration: 0.4 }}
-                    className="overflow-hidden rounded-3xl bg-white/10"
+                    ref={squircleClip(24)}
+                    className="overflow-hidden bg-white/10"
                   >
                     <div className="aspect-[4/3] bg-white/5 p-3">
-                      <img src={items[0].imageUrl} alt={items[0].label} className="h-full w-full rounded-2xl object-contain" />
+                      <img ref={squircleClip(16)} src={items[0].imageUrl} alt={items[0].label} className="h-full w-full object-contain" />
                     </div>
                     <div className="flex items-baseline gap-3 px-5 py-4">
                       <span className="font-mono text-lg font-bold text-yellow-400">01</span>
@@ -277,10 +279,11 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.18 + (index * 0.07), duration: 0.35 }}
-                      className="overflow-hidden rounded-2xl bg-white/10"
+                      ref={squircleClip(16)}
+                      className="overflow-hidden bg-white/10"
                     >
                       <div className="aspect-square bg-white/5 p-2">
-                        <img src={item.imageUrl} alt={item.label} className="h-full w-full rounded-xl object-cover" />
+                        <img ref={squircleClip(12)} src={item.imageUrl} alt={item.label} className="h-full w-full object-cover" />
                       </div>
                       <div className="flex items-baseline gap-2 px-3 py-3">
                         <span className={`font-mono text-sm font-bold ${index === 0 ? 'text-gray-300' : 'text-orange-400'}`}>{String(index + 2).padStart(2, '0')}</span>
@@ -298,10 +301,11 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.3 + (index * 0.04), duration: 0.3 }}
-                        className="flex items-center gap-3 rounded-2xl bg-white/5 px-3 py-2 hover:bg-white/10 transition-colors"
+                        ref={squircleClip(16)}
+                        className="flex items-center gap-3 bg-white/5 px-3 py-2 hover:bg-white/10 transition-colors"
                       >
                         <span className="w-7 flex-none font-mono text-sm font-bold text-gray-400">{String(index + 4).padStart(2, '0')}</span>
-                        <img src={item.imageUrl} alt="" className="h-11 w-11 rounded-lg object-cover bg-white/10" />
+                        <img ref={squircleClip(8)} src={item.imageUrl} alt="" className="h-11 w-11 object-cover bg-white/10" />
                         <span className="min-w-0 flex-1 break-words text-base font-semibold text-gray-200">{item.label}</span>
                       </motion.li>
                     ))}
@@ -376,7 +380,8 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.1 + (index * 0.05), duration: 0.4 }}
-                      className={`group flex flex-col justify-center px-6 ${paddingY} rounded-2xl ${rowBg} hover:bg-white/15 transition-colors`}
+                      ref={squircleClip(16)}
+                      className={`group flex flex-col justify-center px-6 ${paddingY} ${rowBg} hover:bg-white/15 transition-colors`}
                     >
                       <div className="flex items-baseline">
                         <span className={`w-10 flex-none font-mono ${isFirst ? 'text-lg' : 'text-sm'} font-bold ${rankColor}`}>

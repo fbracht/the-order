@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SquircleContainer } from './SquircleContainer';
 
 interface NavbarProps {
   onLogoClick?: () => void;
@@ -99,12 +100,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={onUndo}
               aria-label="Go back to where you were"
               title="Go back to where you were"
-              className="w-11 h-11 bg-surface shadow-mid rounded-full flex items-center justify-center text-ink hover:scale-105 transition-transform"
+              className="w-11 h-11 text-ink hover:scale-105 transition-transform"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 14L4 9l5-5" />
-                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
-              </svg>
+              <SquircleContainer className="h-full w-full" bgClassName="text-surface" cornerRadius={22} shadow="mid">
+                <span className="flex h-full w-full items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 14L4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                  </svg>
+                </span>
+              </SquircleContainer>
             </motion.button>
           )}
         </AnimatePresence>
