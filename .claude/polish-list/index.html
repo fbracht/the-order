@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Order polish list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, sections stacked by status; black and white like the app itself. */
+:root{
+  --bg:#F5F5F7; --surface:#FFFFFF; --ink:#0B0B0C; --muted:#5F5F66; --line:#E2E2E7;
+  --invert-bg:#0B0B0C; --invert-ink:#FFFFFF;
+  --done:#1F7A4D; --deferred:#8A6100; --rejected:#A33A32; --queued:#2B4FB8; --review:#7A3FB8;
+  --font:"Outfit",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E0E10; --surface:#18181B; --ink:#F4F4F6; --muted:#A4A4AC; --line:#2A2A30;
+    --invert-bg:#F4F4F6; --invert-ink:#0B0B0C;
+    --done:#5CC592; --deferred:#E0B450; --rejected:#EE8A80; --queued:#8FA8F5; --review:#C29BF2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E0E10; --surface:#18181B; --ink:#F4F4F6; --muted:#A4A4AC; --line:#2A2A30;
+  --invert-bg:#F4F4F6; --invert-ink:#0B0B0C;
+  --done:#5CC592; --deferred:#E0B450; --rejected:#EE8A80; --queued:#8FA8F5; --review:#C29BF2;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+main{max-width:780px;margin:0 auto;padding:40px 20px 140px;display:flex;flex-direction:column;gap:36px}
+header h1{font-size:40px;line-height:1;font-weight:800;letter-spacing:-0.02em;text-transform:uppercase;margin:0 0 12px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tally button{font:inherit;font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-variant-numeric:tabular-nums;cursor:pointer}
+.tally button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+#sections{display:flex;flex-direction:column;gap:36px}
+section{display:flex;flex-direction:column;gap:10px}
+h2{font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0;display:flex;align-items:center;gap:10px}
+h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+h2 .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:14px;margin:-4px 0 2px}
+h3{font-size:15px;font-weight:700;margin:14px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h3 button{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.item.selectable{cursor:pointer}
+.item.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.item input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--ink);cursor:pointer}
+.num{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:2ch;padding-top:2px}
+.body{min-width:0;display:flex;flex-direction:column;gap:8px}
+.title{font-weight:700;font-size:17px;line-height:1.3}
+.desc{color:var(--muted);font-size:15px;max-width:66ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.feature{background:var(--invert-bg);color:var(--invert-ink);border-color:var(--invert-bg)}
+.inote{font-size:14px;padding-left:10px;border-left:2px solid var(--line)}
+.how{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:10px}
+.how b{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--review)}
+.shots{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.shots figure{margin:0;display:flex;flex-direction:column;gap:4px;max-width:100%}
+.shots img{display:block;max-width:100%;max-height:300px;width:auto;height:auto;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.shots figure.big{flex-basis:100%}
+.shots figure.big img{max-height:none;cursor:zoom-out}
+.shots figcaption{font-size:12px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{font:inherit;font-size:13px;font-weight:700;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.acts button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.s-review .dot{background:var(--review)} .s-done .dot{background:var(--done)} .s-deferred .dot{background:var(--deferred)} .s-rejected .dot{background:var(--rejected)} .s-queued .dot{background:var(--queued)}
+.s-rejected .title{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--muted)}
+.s-done .item,.s-deferred .item,.s-rejected .item{background:transparent}
+.empty{color:var(--muted);font-size:15px;padding:4px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.bar-in{pointer-events:auto;background:var(--invert-bg);color:var(--invert-ink);border-radius:22px;padding:10px 12px 10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:748px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.bar-in .count{font-weight:700;margin-right:auto;font-variant-numeric:tabular-nums}
+.bar-in button{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:9px 14px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--invert-ink)}
+.bar-in button.ghost{border-color:color-mix(in srgb,var(--invert-ink) 35%,transparent)}
+.bar-in button.go{background:var(--invert-ink);color:var(--invert-bg)}
+.sent{background:var(--surface);border:1px solid var(--ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sent code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:block;overflow-wrap:anywhere}
+.sent .row{display:flex;gap:8px;flex-wrap:wrap}
+.sent button{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--bg)}
+.sent button.plain{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--queued);outline-offset:2px}
+[hidden]{display:none!important}
+@media (max-width:480px){header h1{font-size:32px}.item{padding:12px;gap:10px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The Order<br>polish list</h1>
+    <p>Every suggestion from the audit. Use the pills to switch between stages. Tick items under To decide and send them as a batch; finished work waits under To review with a note on how to check it. Live site: <a href="https://fbracht.github.io/the-order/">fbracht.github.io/the-order</a></p>
+    <div class="tally" id="tally"></div>
+    <div class="note" id="note" hidden></div>
+  </header>
+  <div class="sent" id="sent" hidden>
+    <div><strong>Batch saved.</strong> Paste this into the chat so Claude starts on it:</div>
+    <code id="sent-text"></code>
+    <div class="row"><button type="button" id="sent-copy">Copy message</button><button type="button" class="plain" id="sent-close">Dismiss</button></div>
+  </div>
+  <div id="sections"></div>
+</main>
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <span class="count" id="bar-count"></span>
+    <button type="button" class="ghost" id="b-defer">Defer</button>
+    <button type="button" class="ghost" id="b-reject">Reject</button>
+    <button type="button" id="b-clear">Clear</button>
+    <button type="button" class="go" id="b-send">Send to Claude</button>
+  </div>
+</div>
+<script>
+var GROUPS={A:"Ship blockers",B:"Comparison screen",C:"Input screen",D:"Results screen",E:"Visual system",F:"Code and repo"};
+var EFFORT={S:"Small",M:"Medium",L:"Large"};
+var ITEMS=[
+{n:1,g:"A",s0:"review",t:"Begin Ranking is clipped on a 1440×900 laptop",
+ d:"The button's bottom edge sat at 927px in a 900px viewport and the page could not scroll. Fix: the input screen now scrolls when it has to, and the list box sizes itself to the height available.",
+ r:"Open the live site on a laptop. The whole Begin Ranking button should be visible without scrolling.",
+ imgs:[["a1.jpg","1440×900, after the fix"]]},
+{n:2,g:"A",s0:"review",t:"CREATE LIST collides with the logo on desktop",
+ d:"At 900px tall the heading touched the logo; at 800×600 it rendered on top of it. Same root cause as item 1.",
+ r:"Make the browser window short (about 600px tall). The heading should stay below the logo and the page should scroll down to the button.",
+ imgs:[["a2.jpg","800×600, after the fix"]]},
+{n:3,g:"A",s0:"review",t:"Phone landscape breaks the input screen",
+ d:"The heading was off-screen and the button unreachable, even though the app's own hint tells people to rotate their phone.",
+ r:"On a phone, open the site and turn it sideways. You should see the heading under the logo and be able to scroll to Begin Ranking. Known leftover: while scrolling, the heading slides under the fixed logo (item 44).",
+ imgs:[["a3.jpg","812×375, top of the screen"]]},
+{n:4,g:"A",s0:"review",t:"The wordmark disappears on the mobile comparison screen",
+ d:"THE ORDER and the separator were black on the black top panel; only the icon inverted. Fix: in portrait the whole lockup turns white while comparing. In landscape the wordmark sits on the white half, so it stays black.",
+ r:"On a phone held upright, start any ranking. The icon, the line and THE ORDER should all be white on the black half.",
+ imgs:[["a4.jpg","Phone portrait, comparing"]]},
+{n:5,g:"A",s0:"review",t:"The HINT: label is invisible",
+ d:"It was dark grey text on the black hint pill.",
+ r:"Start a ranking and make two picks. The third screen shows a hint that starts with a readable HINT: label.",
+ imgs:[["a5.jpg","Hint after two picks"]]},
+{n:6,g:"A",s0:"review",t:"Surprise Me cannot be found on touch devices",
+ d:"It only appeared on hover, so phone users never saw the demo lists. Fix: it is always visible while the list is empty or still holds an untouched demo list. Once you type your own items it goes back to hover-only.",
+ r:"Open the site on a phone with an empty list. The Surprise Me button should be visible in the corner of the box. Tap it twice: each tap loads a different demo list.",
+ imgs:[["a6.jpg","Phone, empty list"]]},
+{n:7,g:"A",s0:"review",t:"The sanitizer eats legitimate text",
+ d:"I <3 pizza became I, and Mario < Luigi became Mario. React already escapes everything it shows, so the tag-stripping was removed. Control characters are still dropped and items are still trimmed and capped at 100 characters.",
+ r:"Enter I <3 pizza and Mario < Luigi as two of your items and start ranking. Both should appear in full.",
+ imgs:[["a4.jpg","Mario < Luigi survives"]]},
+{n:8,g:"A",s0:"review",t:"Tailwind runs from the CDN in production",
+ d:"The page loaded a large runtime compiler, flashed unstyled content and logged a console warning. Fix: Tailwind v4 is now compiled by Vite into a 34 kB stylesheet (7 kB gzipped). The site is still plain static files on GitHub Pages.",
+ r:"Nothing should look different. If you want proof, open the live site with the browser console open: there is no Tailwind warning. I checked the deployed page: no console messages and no CDN script."},
+{n:9,g:"A",s0:"review",t:"AI Studio leftovers",
+ d:"Removed the import map to esm.sh (including an unused html2canvas), metadata.json and the unused OfficialSeal component, and renamed the package from the-order-v0.31 to the-order.",
+ r:"Nothing to see in the app. The removals are in commit a58c0cb on GitHub."},
+{n:10,g:"A",s0:"review",t:"No launch metadata",
+ d:"Added a favicon (it inverts in dark mode), a page description, a share image, a home-screen icon and a theme colour. Pinch-zoom is no longer blocked.",
+ r:"Check the browser tab for the icon. Then paste the live link into iMessage, Slack or WhatsApp: the preview should show this image and the title. I confirmed the image and tags are live, but have not seen the preview inside a chat app.",
+ imgs:[["a10.png","Share image"]]},
+{n:11,g:"A",s0:"review",t:"Commit the image mode",
+ d:"Committed as fceb0d2 and now live. I tested it in the browser with four generated images plus a text file: the text file was ignored, the four images ranked correctly, and the results card showed the podium.",
+ r:"On the live site, switch to Images, add a few photos and rank them. Known issue: on a phone held upright, a tall image slides under the logo (item 43, visible in the second screenshot).",
+ imgs:[["a11a.jpg","Images added"],["a11b.jpg","Comparing"],["a11c.jpg","Results"]]},
+
+{n:12,g:"B",e:"M",f:1,t:"Undo last choice",d:"There is no way to take back a mis-tap, which is the biggest gap in a long session. Add a small back button plus Z and Backspace. The list of past choices is already stored, so this is cheap to build.",s0:"review",r:"Start any ranking and make a pick. A round undo arrow appears top left: tap it, or press Z or Backspace, and the previous question comes back. It works repeatedly, all the way to the first question.",imgs:[["b46b.jpg", "Undo arrow, top left"]]},
+{n:13,g:"B",e:"S",t:"A visible way out",d:"Today the only exit is tapping the logo, which nobody will guess, and on a phone it sits inside the tappable top panel. Add a small close button."},
+{n:14,g:"B",e:"S",t:"Show a count as well as the bar",d:"Something like 12 of ~40 next to the progress bar. The bar is also 8px tall at the very bottom edge, under the iOS home indicator, so it needs safe-area padding."},
+{n:15,g:"B",e:"S",t:"Rebalance the portrait layout",d:"Both items hug the centre seam and overlap the VS badge and the ghost numerals, while the outer 60% of each panel is empty. Centre each item in its panel."},
+{n:16,g:"B",e:"S",t:"Make the labels agree",d:"Hover text says Select Option A/B, but the ghost numerals and keyboard hints say 1 and 2. Pick one. I would keep 1 and 2 and drop the hover text.",s0:"review",r:"On a computer, hover over either half during a ranking. The Select Option A/B text is gone; only the faint 1 and 2 remain."},
+{n:17,g:"B",e:"S",t:"Add feedback on the pick",d:"The chosen side should flash or lift briefly before the next pair arrives. Right now both sides just blur out together."},
+{n:18,g:"B",e:"S",t:"Remove the blank frame after Begin Ranking",d:"There is a moment of empty grey before the panels appear. They should slide in instead.",s0:"review",r:"Press Begin Ranking. The black and white halves slide in from the edges instead of the screen sitting empty for a moment. I checked this in the browser but a screenshot cannot show motion."},
+{n:19,g:"B",e:"S",t:"Ignore held keys",d:"Holding 1 auto-repeats and can burn through many comparisons. A one-line guard fixes it.",s0:"review",r:"On a computer, hold down the 1 key during a ranking. It answers one question, not a run of them. Quick double taps on a phone are ignored the same way."},
+{n:43,g:"B",e:"S",t:"Images slide under the logo in portrait",d:"Found while testing image uploads: on a phone held upright, a tall image in the top panel overlaps the logo. Give the image panels top padding, or cap the image height a little lower.",s0:"review",r:"On a phone held upright, rank a few tall photos. The top image now stops below the logo. In landscape, images are also capped to their half of the screen.",imgs:[["b43.jpg", "Tall image, clear of the logo"]]},
+{n:45,g:"B",e:"S",t:"Steady progress bar and honest estimate",d:"The bar measures pairs resolved, so it crawls for most of a session and then races: halfway through the questions it reads about 30%. Switch it to questions answered out of answered plus expected remaining, recalculated after every pick. It then moves one even step per question, and jumps forward when a pick lets the app place several items without asking (which genuinely shortens the session). The jump is meant to be felt: this is going faster than expected. The estimate before starting is also 20 to 50% too high (a 10-item list is quoted at 34 questions and takes about 22); use the exact formula. Best built together with item 14, which shows the same count.",s0:"review",r:"Rank a list of 8 to 10 items and watch the bar at the bottom. It should advance a small, even step per pick, and jump when a pick finishes off a group. Long lists now quote a realistic number before you start (40 items: about 170 questions; it used to say 213). For lists under 30 the estimate only shows as minutes when it is 2 minutes or more, as before; showing it always is item 24."},
+{n:46,g:"B",e:"L",f:1,t:"Stop early with a Top N",d:"For long lists only (agreed: 30 items or more; shorter lists keep today's method untouched), let people stop once the top of the ranking is settled. A Top N is only offered while N is at most half the list. Before starting: X questions for a Top 10, Y to rank everything. While ranking: an unobtrusive offer when the Top 5 is settled (You have enough for a Top 5. Stop here or keep going?), updating at 5, 10, 20, 25, 50 and 100. This needs a second sorting method (a knockout tournament) that settles places from first downward; today's merge sort only knows the top near the very end. Rough numbers for 90 items: Top 5 in about 115 questions, Top 10 in about 150, everything in about 470 to 500. I will measure the real figures before building, including what a full ranking costs under the new method. Includes a results card for a partial ranking, and a rule that an item carried from one question to the next stays on the same side.",s0:"review",r:"Use Surprise Me until you get the Smash list (or paste 30+ items). Under the button you should see the two estimates. Start ranking: after the first place is settled, further places settle every few questions, and at 5, 10, 20 and so on a Stop here offer appears. It stays for exactly 5 picks, or until you close it with the small X. Stop, and the results show Your Top N with a Keep ranking link that resumes exactly where you left off. How it was built: no second algorithm was needed. The same merge sort runs lazily for long lists, so a full ranking costs exactly what it did before. Measured: Top 10 of 90 in about 139 questions, everything in about 475.",imgs:[["b46a.jpg", "Before starting, 40 items"], ["b46b.jpg", "Offer at Top 5"], ["b46c.jpg", "Stopped at Top 5"]]},
+{n:20,g:"C",e:"S",t:"Say what the tool does",d:"A first-time visitor sees CREATE LIST and nothing about how it works. One line would do: Pick between two at a time. We'll work out the full order.",r:"Open the first screen. Under CREATE LIST it now says: Pick between two at a time. We'll work out the full order. The old question (What do you want to rank today?) is gone to make room. Two later tweaks: the instruction for the box (Enter items, one per line. / Add the images you want to rank.) now sits just under the Text/Images toggle, and the note under BEGIN RANKING on long lists has its space kept at all times, so it fades in without moving anything. To review: switch between Text and Images, then paste a list of 50 or more lines and watch that nothing shifts.",imgs:[["c20c.jpg", "Desktop, long list with the note showing"], ["c20b.jpg", "Phone, short list"]]},
+{n:21,g:"C",e:"S",t:"Reclaim the top space on mobile",d:"There are 144px of padding above the heading, while the text box shows only five lines.",r:"Open the site on a phone. The space above the heading went from 144px to 112px, and the gaps under the heading and toggle are tighter, so the list box starts higher and is taller. The text size inside the box is unchanged; that is card 48.",imgs:[["c21.jpg", "First screen, phone"]]},
+{n:22,g:"C",e:"M",t:"Forgive pasted lists",d:"Strip leading 1., - and • from pasted lines, and split comma-separated pastes. Offer a one-tap Remove duplicates instead of only a red error.",r:"Copy a numbered or bulleted list from anywhere (1. Arcs / 2. Root, or lines starting with - or a bullet) and paste it: the markers are removed. Paste a single line like Paris, London, Rome: it becomes three lines. Typing is never changed, only pasting, and Cmd+Z undoes a paste. Markers are only stripped when most pasted lines have one. To see duplicate removal, enter the same item twice: the message offers Remove duplicates, which keeps the first of each. Covered by automated tests."},
+{n:23,g:"C",e:"S",t:"Tone down the error styling",d:"Swap the solid red pill and the warning emoji for inline red text that names the offending line.",r:"Enter a duplicate, a line over 100 characters, or more than 250 items. Instead of the red pill and warning emoji there is one line of red text under the box that names the problem and the line, for example: Root is repeated on line 4. The box border turns a soft red.",imgs:[["c23.jpg", "Duplicate named by line, with Remove duplicates"]]},
+{n:24,g:"C",e:"S",t:"Always show the estimate",d:"Display something like ~15 comparisons · about 1 min for every list, not just those over two minutes."},
+{n:25,g:"C",e:"S",t:"Keep the user's order",d:"Going back to edit returns the list in shuffled order (reproduced). Store the original order separately.",r:"Enter a list in a clear order (for example A, B, C, D), begin ranking, then tap the logo to go back. The list is in the order you typed it. Also true after finishing and after a refresh."},
+{n:26,g:"C",e:"S",t:"Touch wording and targets",d:"or click to choose files should read tap on phones, and the Text / Images tabs are 36px tall where 44px is the minimum for a comfortable tap.",r:"On a phone, switch to Images: it now says Add images and Tap to choose from your photos or files (computers still see Drop images here / click). The Text and Images tabs are 44px tall, up from 36px. The Surprise Me button and the remove-image buttons were also enlarged."},
+{n:44,g:"C",e:"S",t:"Heading slides under the logo when scrolling",d:"Left over from the group A layout fix: on short screens the input screen now scrolls, and its content passes under the fixed, see-through logo. Fade the content out behind the logo, or let the logo scroll away with the page."},
+{n:48,g:"C",e:"M",t:"List field text on phones",d:"From Fabio: on a phone the text in the list field is simply too large, too few lines show at once, and the spacing around it is not ideal. No solution chosen yet; he wants to explore options first. Today the field uses the same style at every screen size: 24px bold text, relaxed line height (about 39px per line) and 32px of padding, so a phone shows only four or five items and long ones wrap. First step: mock up a few directions as phone screenshots on this card (for example smaller text and tighter padding, a field that grows with the list, or a lighter weight for typed text) and let Fabio pick before anything is built."},
+{n:49,g:"C",e:"S",t:"Smooth the Text/Images switch",d:"From Fabio: add a smoother transition for everything that changes when the Text/Images toggle is hit. Before, the black pill, the hint line, the list box, the item count and the lines under the button all swapped instantly.",s0:"review",r:"On the first screen, switch between Text and Images a few times. The black pill should slide between the two tabs, the hint line under the heading and the item count should fade, and the text box and the image drop area should cross-fade. With a list of 30 or more items loaded (Surprise Me until you get a long one), the Top 10 line under the button should fold away and back instead of making the page jump. I confirmed the start and end states in the browser but could not watch the motion itself, so please judge the feel."},
+{n:50,g:"E",e:"S",t:"No black box around buttons on click",d:"From Fabio: remove the black bounding box that appears around the Begin Ranking button (and other buttons) on click. Cause: the shared button showed its focus ring on any focus, including a mouse click or tap, and the ring was square while the button is rounded.",s0:"review",r:"Click or tap Begin Ranking, and the buttons on the results screen: no box should appear. The ring still shows when you move to a button with the Tab key, now rounded to match the button, so keyboard users can see where they are. Other buttons (toggle, Surprise Me, undo) never had the box."},
+{n:27,g:"D",e:"L",f:1,t:"Share as image",d:"The one new feature I would add. The result card is already screenshot-shaped; a Save image button plus the native share sheet on phones makes it a real payoff. Plain-text copy stays as the secondary action.",r:"Finish any ranking. The main button is now Save image on a computer (downloads a PNG named after your title) and Share image on a phone (opens the share sheet, which includes Save Image). The picture is drawn for sharing rather than being a screenshot: title, date, every item, and the site address at the bottom. Image rankings include thumbnails. The title and the first three places are drawn larger. Lists over 40 items show the first ten as full-width rows, then the rest two to a line, read left to right; a faint line in the left margin marks each ten, with \"Top 20\", \"Top 30\" and so on at its foot (a shorter last group has the line only). To review: finish a ranking of more than 40 items and press Save image. I checked the download on the live site with 53 items, and a 53-item image list with thumbnails on my computer. I could not test the phone share sheet, so please try that one on your phone.",imgs:[["d27a.jpg", "The saved picture"], ["d27b.jpg", "Image ranking"], ["d27c.jpg", "53 items: top ten, then left to right"], ["d27d.jpg", "53 items with pictures"]]},
+{n:28,g:"D",e:"M",f:1,t:"Shareable list link",d:"Encode the items in the link so a friend can rank the same list and compare. It needs no server. Optional, but it is what would make the tool spread.",r:"Finish a text ranking and press Copy list link. Open the link in another browser or a private window: the first screen opens with the same list, in the order you typed it, and a note that someone shared it. It shares the list, not your ranking, so a friend can rank it and compare. The items travel in the part of the address after #, which is never sent to a server. Opening a link replaces whatever session was open in that browser. A 7-item list makes a link of about 175 characters. Not offered for image rankings. A link is checked like typed input, and one that unpacks to more than a full list is refused."},
+{n:51,g:"D",e:"M",f:1,t:"Compare with a friend",d:"From Fabio: the list link also carries the sender's final ranking. Whoever opens it ranks the same list without seeing that order first, and their result screen then shows the friend's place next to each item and how differently the two ranked it. One link, not two. No sending the result back for now, and the share image stays as it is.",r:"Finish a text ranking, press Copy list link, and open the link in a private window. The list opens in alphabetical order (so your order is not given away) with the line: A friend ranked this list. Rank it to compare. Rank it. The result shows a percentage (of every two items, how often you both put the same one first), a sentence on first place and the biggest gap, and on each row the friend's place with an arrow: up means they ranked it higher than you. Things to try: stop at a Top 10 on either side (only shared items are compared), edit the list before ranking, and reload mid-ranking (the friend's order is kept). Old links without a ranking still open as before. Copy text and the share image are unchanged. I ran the whole flow on my computer with a 10-item list and checked a link on the live site.",imgs:[["d51a.jpg", "Result after ranking a friend's list"]]},
+{n:29,g:"D",e:"S",t:"Full labels",d:"Long items are cut off with no way to read them. Let them wrap to two lines.",r:"Rank a list containing a long item (60 characters or more). On the results card it now wraps onto further lines instead of being cut off with an ellipsis. Long names also wrap on the comparison screen.",imgs:[["d29.jpg", "A long item wrapping on the card"]]},
+{n:30,g:"D",e:"S",t:"Title editing",d:"The pencil is hidden until hover on desktop, Escape does not cancel, and the title is lost on refresh or when leaving the screen.",r:"On the results screen the pencil is now always visible. Click it or the title, type, and press Escape: the old title returns. Type again and press Enter: the new title stays, including after a refresh, after tapping the logo and coming back, and after Rank again. It resets for a different list. It is also used for the picture's file name."},
+{n:31,g:"D",e:"S",t:"Podium colours",d:"Yellow, grey and orange are the only colours in a black-and-white app and read as stock defaults. Use either one accent for first place only, or pure typographic hierarchy. Also swap the system monospace numerals for Outfit with tabular figures."},
+{n:32,g:"D",e:"S",t:"Button hierarchy",d:"New and Retry carry the same heavy shadow as the card and look fuzzy. Flatten them, and rename them New list and Rank again.",r:"On the results screen the four secondary buttons are flat grey with no shadow, and read Copy text, Copy list link, Rank again and New list. Only the main button (Save image) is black and casts a shadow.",imgs:[["d32.jpg", "Results buttons"]]},
+{n:33,g:"D",e:"S",t:"Copy footer and date",d:"Generated by The Order should include the site address. The date is hard-coded to US format with a 24-hour clock; use the visitor's locale.",r:"Press Copy text and paste somewhere: the last lines are Generated by The Order and the site address. The date on the card and in the copied text follows your device's language and clock settings (for example 10 de novembro de 2026 with a 24-hour time on a Brazilian Portuguese device). The date is now the moment you finished, so it no longer changes on refresh."},
+{n:34,g:"E",e:"M",t:"One shadow scale",d:"Nearly everything has a large or extra-large shadow, and every squircle gets a 50px drop shadow, buttons included. Use three levels, and no shadow on secondary buttons.",r:"Look across the three screens. There are now exactly three shadow strengths, defined once in index.css: low (toggle), mid (list box, main buttons, pills) and high (result card, VS badge, images). Secondary buttons have none. The overall look is flatter and crisper than before."},
+{n:35,g:"E",e:"S",t:"Contrast",d:"The light grey used for helper text, the item count and the date is about 2.5:1 against the background and fails accessibility minimums. Darken it one step. The placeholder text is almost invisible.",r:"Helper text, the item count, the time estimate and the hint lines are darker: about 5:1 against the background, up from about 2.5:1, which passes the AA minimum of 4.5:1. Error text passes too. Rank numbers on the black card went up one step. The placeholder (Avocado, Banana...) is clearly visible now, at about 2.6:1: I kept it lighter than real text on purpose so it is not mistaken for a filled-in list. Say so if you want it darker.",imgs:[["c20.jpg", "Darker helper text and placeholder"]]},
+{n:36,g:"E",e:"S",t:"Squircle rendering",d:"Squircles are measured in JavaScript and drawn as SVG, so buttons flash without a background on first paint. Add a plain rounded fallback for the first frame.",r:"Reload the first screen and the results screen a few times and watch the buttons and the black card: they should never appear for an instant as bare text. Until the smooth shape has been measured, a plain rounded rectangle of the same colour stands in. I could not see single frames in my browser, so this one is checked in code only."},
+{n:37,g:"E",e:"M",t:"Motion",d:"Honour the reduced-motion setting, and give the comparison and result screens exit transitions (only the input screen has one now).",r:"Turn on Reduce motion (macOS: System Settings, Accessibility, Display; iOS: Accessibility, Motion) and use the site: slides, scaling and the sliding toggle pill are replaced by simple fades. With the setting off, the results screen now fades out when you leave it, as the other two screens already did. Also fixed: a browser console warning about a negative blur during each question change. I could not switch the system setting from my browser, so reduced motion is checked in code only."},
+{n:38,g:"E",e:"M",t:"Focus and keyboard",d:"The comparison panels and logo are clickable but cannot be reached with Tab; make them real buttons with a visible focus ring. The undo button has no label. Replace the browser confirm and alert pop-ups with in-app UI.",r:"Use only the keyboard. On the comparison screen, Tab reaches the first option, the undo arrow, the second option and any Stop here offer, each with a visible ring; Enter or Space picks, and holding the key picks only once. Tab also reaches the logo when it leads somewhere. The corner arrow that appears after tapping the logo is now labelled for screen readers. The browser pop-ups are gone: a failed copy shows a red line under the buttons, and the old New set confirmation could never appear, so it was removed. I confirmed the options are real, focusable buttons, but could not press Tab in my browser, so please try the key itself."},
+{n:39,g:"E",e:"M",f:1,t:"Dark mode",d:"Optional. The palette is already black and white, so it is about an hour of work now that Tailwind is compiled.",r:"Switch your device to dark appearance. The first screen and the results screen follow it: near-black background, dark grey surfaces, white button. The comparison screen is unchanged on purpose, since its black and white halves are the design. There is no in-app switch; it follows the system. Printing always uses the light palette.",imgs:[["e39a.jpg", "First screen, dark"], ["e39b.jpg", "Results, dark"]]},
+{n:40,g:"F",e:"S",t:"README is out of date",d:"It describes a perforated receipt and image export that no longer exist, and does not mention image mode.",r:"Read README.md in the repo. It now describes what the tool does today (image mode, undo, Top N, sharing, dark mode), how to run and test it, and how the engine works. The perforated receipt and the old description of skipped questions are gone."},
+{n:41,g:"F",e:"M",t:"Image mode loses work silently",d:"Refreshing mid-ranking drops everything, because uploaded images only live in the open tab. Add a leave-page warning, or store the images in the browser's database.",r:"Start an image ranking, answer a few questions, and refresh: you are back at the same question with the images intact. It also works on the results screen. The images are kept in the browser's own storage on your device and are removed when you start a new list. If a browser refuses to store them (for example when storage is full), it falls back to a warning before the page is closed; I tested the storage path, not that fallback."},
+{n:47,g:"F",e:"S",t:"Tidy the ranking engine",d:"The engine file contains a graph class that is never used; the comparison screen builds its own copy and passes it in with a type cast. Keep one. Also correct the README and code comments: the saved answers do not skip questions (merge sort never asks a redundant one), they exist so a session can resume after a reload. Pairs well with the engine tests in item 42 and the README update in item 40."},
+{n:42,g:"F",e:"M",t:"Small cleanups",d:"Add a LICENSE, remove dead code (an unreachable confirm in the reset handler and the unused ghost button style), stop the dev server listening on the whole network, and add a few unit tests for the ranking engine.",r:"In the repo: a LICENSE file (MIT, in your name: tell me if you want a different licence), 31 automated tests that run with npm test and before every deploy, the dev server no longer listens on the whole network, and the unused ghost button style and unreachable confirmation are removed."},
+];
+var SECTIONS=[["open","To decide",""],["queued","Sent to Claude","Approved and waiting to be built."],["review","To review","Finished work. Check it, then mark it reviewed."],["done","Done",""],["deferred","Deferred",""],["rejected","Rejected",""]];
+var VALID={review:1,open:1,queued:1,done:1,deferred:1,rejected:1};
+var remote={},notes={},pending={},selected={},big={},db=null,view="open",LS="order-polish-list";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function statusOf(i){return pending[i.n]||remote[i.n]||i.s0||"open"}
+function byN(n){for(var k=0;k<ITEMS.length;k++)if(ITEMS[k].n===n)return ITEMS[k]}
+function selList(){return ITEMS.filter(function(i){return selected[i.n]&&statusOf(i)==="open"}).map(function(i){return i.n})}
+function itemHtml(i,st){
+  var open=st==="open",sel=open&&selected[i.n];
+  var h='<div class="item'+(open?' selectable':'')+(sel?' sel':'')+'" data-n="'+i.n+'">';
+  h+=open?'<input type="checkbox" id="c'+i.n+'" aria-label="Select item '+i.n+'"'+(sel?' checked':'')+'>':'<span></span>';
+  h+='<span class="num">'+i.n+'</span><div class="body"><div class="title">'+esc(i.t)+'</div><div class="desc">'+esc(i.d)+'</div>';
+  var chips=(open?'':'<span class="chip">'+i.g+'. '+esc(GROUPS[i.g])+'</span>')+(i.e?'<span class="chip">'+EFFORT[i.e]+'</span>':'')+(i.f?'<span class="chip feature">New feature</span>':'');
+  if(chips)h+='<div class="meta">'+chips+'</div>';
+  if(notes[i.n])h+='<div class="inote">'+esc(notes[i.n])+'</div>';
+  if((st==="review"||st==="done")&&(i.r||i.imgs)){
+    h+='<div class="how">'+(i.r?'<div><b>How to review</b><br>'+esc(i.r)+'</div>':'');
+    if(i.imgs)h+='<div class="shots">'+i.imgs.map(function(m,k){var key=i.n+"-"+k;return '<figure'+(big[key]?' class="big"':'')+'><img src="'+m[0]+'" alt="'+esc(m[1])+'" data-img="'+key+'" loading="lazy"><figcaption>'+esc(m[1])+'</figcaption></figure>'}).join("")+'</div>';
+    h+='</div>';
+  }
+  if(st==="review")h+='<div class="acts"><button type="button" class="go" data-set="done" data-n="'+i.n+'">Mark reviewed</button><button type="button" data-set="queued" data-n="'+i.n+'">Send back to Claude</button></div>';
+  else if(!open)h+='<div class="acts"><button type="button" data-set="open" data-n="'+i.n+'">Reopen</button>'+(st==="done"&&(i.r||i.imgs)?'<button type="button" data-set="review" data-n="'+i.n+'">Back to review</button>':'')+'</div>';
+  return h+'</div></div>';
+}
+function render(){
+  var by={};SECTIONS.forEach(function(s){by[s[0]]=[]});
+  ITEMS.forEach(function(i){by[statusOf(i)].push(i)});
+  $("tally").innerHTML=SECTIONS.map(function(s){return '<button type="button" data-view="'+s[0]+'" aria-pressed="'+(view===s[0])+'">'+by[s[0]].length+' '+s[1].toLowerCase()+'</button>'}).join("");
+  var h="";
+  SECTIONS.forEach(function(s){
+    var k=s[0],list=by[k].slice().sort(function(a,b){return a.n-b.n});
+    if(k!==view)return;
+    h+='<section class="s-'+k+'"><h2><span class="dot"></span>'+s[1]+' <span class="n">'+list.length+'</span></h2>';
+    if(s[2])h+='<div class="hint">'+s[2]+'</div>';
+    if(!list.length){h+='<div class="empty">'+(k==="open"?'Nothing left to decide.':'Nothing here yet.')+'</div>'}
+    else if(k==="open"){
+      Object.keys(GROUPS).forEach(function(g){
+        var gl=by.open.filter(function(i){return i.g===g});
+        if(!gl.length)return;
+        h+='<h3><span>'+g+'. '+GROUPS[g]+'</span><button type="button" data-all="'+g+'">Select all</button></h3><div class="list">'+gl.map(function(i){return itemHtml(i,k)}).join("")+'</div>';
+      });
+    } else h+='<div class="list">'+list.map(function(i){return itemHtml(i,k)}).join("")+'</div>';
+    h+='</section>';
+  });
+  $("sections").innerHTML=h;
+  var n=selList().length;
+  $("bar").hidden=!n;
+  $("bar-count").textContent=n+" selected";
+}
+function note(t){$("note").hidden=!t;$("note").textContent=t||""}
+function saveLocal(){try{var o={};ITEMS.forEach(function(i){if(remote[i.n])o[i.n]=remote[i.n]});localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+async function setStatus(ns,st){
+  ns.forEach(function(n){pending[n]=st;delete selected[n]});
+  render();
+  if(!db){ns.forEach(function(n){remote[n]=st;delete pending[n]});saveLocal();render();return}
+  for(var k=0;k<ns.length;k++){
+    var n=ns[k];
+    try{await db.doc("items/i"+n).set({status:st,at:new Date().toISOString()});remote[n]=st}
+    catch(e){note("Could not save item "+n+". Try again in a moment.")}
+    delete pending[n];
+  }
+  render();
+}
+function copy(t){try{return navigator.clipboard.writeText(t).then(function(){return true},function(){return false})}catch(e){return Promise.resolve(false)}}
+$("sections").addEventListener("click",function(ev){
+  var im=ev.target.closest("[data-img]");
+  if(im){var key=im.getAttribute("data-img");big[key]=!big[key];im.parentNode.classList.toggle("big",!!big[key]);return}
+  var b=ev.target.closest("[data-set]");
+  if(b){setStatus([+b.getAttribute("data-n")],b.getAttribute("data-set"));return}
+  var all=ev.target.closest("[data-all]");
+  if(all){
+    var g=all.getAttribute("data-all"),gl=ITEMS.filter(function(i){return i.g===g&&statusOf(i)==="open"});
+    var every=gl.every(function(i){return selected[i.n]});
+    gl.forEach(function(i){if(every)delete selected[i.n];else selected[i.n]=1});
+    render();return;
+  }
+  var it=ev.target.closest(".item.selectable");
+  if(it){var n=+it.getAttribute("data-n");if(selected[n])delete selected[n];else selected[n]=1;render()}
+});
+$("tally").addEventListener("click",function(ev){var b=ev.target.closest("[data-view]");if(b){view=b.getAttribute("data-view");render()}});
+$("b-clear").addEventListener("click",function(){selected={};render()});
+$("b-defer").addEventListener("click",function(){setStatus(selList(),"deferred")});
+$("b-reject").addEventListener("click",function(){setStatus(selList(),"rejected")});
+$("b-send").addEventListener("click",function(){
+  var ns=selList();if(!ns.length)return;
+  var msg="Polish list batch: go ahead with "+ns.join(", ")+".";
+  $("sent-text").textContent=msg;$("sent").hidden=false;
+  copy(msg).then(function(ok){$("sent-copy").textContent=ok?"Copied":"Copy message"});
+  setStatus(ns,"queued");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("sent-copy").addEventListener("click",function(){copy($("sent-text").textContent).then(function(ok){$("sent-copy").textContent=ok?"Copied":"Select the text and copy it"})});
+$("sent-close").addEventListener("click",function(){$("sent").hidden=true});
+render();
+(async function(){
+  var d=null;
+  try{d=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){}
+  if(!d){
+    try{var o=JSON.parse(localStorage.getItem(LS)||"{}");Object.keys(o).forEach(function(n){if(VALID[o[n]])remote[n]=o[n]})}catch(e){}
+    note("Shared saving is unavailable in this view, so changes stay in this browser only.");
+    render();return;
+  }
+  db=d;
+  var timer=setTimeout(function(){note("Still loading saved statuses. What you see may be out of date.")},10000);
+  db.collection("items").onSnapshot(function(snap){
+    var r={},nt={};
+    snap.docs.forEach(function(doc){
+      var m=/^i(\d+)$/.exec(doc.id),data=doc.data()||{};
+      if(!m)return;
+      if(VALID[data.status])r[m[1]]=data.status;
+      if(typeof data.note==="string")nt[m[1]]=data.note.slice(0,400);
+    });
+    remote=r;notes=nt;
+    if(!snap.metadata.fromCache){clearTimeout(timer);note("")}
+    render();
+  },function(){clearTimeout(timer);note("Saved statuses could not be loaded. Reload the page to try again.")});
+})();
+</script>
+</body>
+</html>
